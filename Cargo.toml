@@ -4,4 +4,26 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread", "time"] }
+tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread", "time", "signal"] }
+
+# hiqlite: embedded SQLite replicated with Raft, plus a distributed cache,
+# distributed locks and listen/notify. Default features are switched off so
+# each capability we use is listed explicitly.
+hiqlite = { version = "0.17", default-features = false, features = [
+    "sqlite",        # the replicated SQLite database
+    "cache",         # replicated key/value caches with optional TTL
+    "dlock",         # distributed locks
+    "listen_notify", # cluster-wide event bus
+    "macros",        # params!, FromRow and CacheVariants derives
+    "auto-heal",     # recover automatically after an unclean shutdown
+    "aws_lc_rs",     # TLS crypto backend (exactly one is required)
+] }
+
+# Embeds the SQL files in ./migrations into the binary for client.migrate().
+rust-embed = "8"
+
+# (De)serialisation for query_as(), cache values and notify payloads.
+serde = { version = "1", features = ["derive"] }
+
+# Shows hiqlite's own log output. Control it with RUST_LOG, e.g. RUST_LOG=info.
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
